@@ -11,7 +11,7 @@ class GameRecorder:
         self.game = game
         self.board_size = game.size
         self.board_type = game.board_type
-        self.initial_pegs = set(game.pegs)
+        self.initial_pegs = game.get_pegs() #CHATGPT change
         self.moves = []
 
     def record_move(self, start, end):

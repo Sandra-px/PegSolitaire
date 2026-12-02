@@ -48,5 +48,35 @@ class TestPegSolitaire(unittest.TestCase):
         self.assertTrue(game.is_game_over())
         self.assertEqual('Outstanding',game.rating())
 
+    #Test the gatters from CHATGPT portion from sprint 3
+    def test_get_pegs_returns_copy(self):
+        game = PegSolitaire(7, "English")
+
+        original_pegs = game.get_pegs()
+        copied_pegs = game.get_pegs()
+
+        # Changing the copy should not change the game
+        copied_pegs.clear()
+
+        self.assertEqual(
+            game.get_pegs(),
+            original_pegs
+        )
+
+    def test_get_cells_returns_copy(self):
+        game = PegSolitaire(7, "English")
+
+        original_cells = game.get_cells()
+        copied_cells = game.get_cells()
+
+        # Changing the copy should not change the game
+        copied_cells.clear()
+
+        self.assertEqual(
+            game.get_cells(),
+            original_cells
+        )
+
+
 if __name__=='__main__':
     unittest.main()

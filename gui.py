@@ -304,21 +304,60 @@ class SolitaireApp:
         )
 
 
+    # Sprint 3 update with CHATGPT portion for encapsulation
     def draw(self):
         self.canvas.delete('all')
+
         n = self.game.size
         step = min(65, 500 / n)
-        x0 = (560-(n-1)*step)/2
-        y0 = (560-(n-1)*step)/2
-        for r,c in sorted(self.game.cells):
-            x,y=x0+c*step,y0+r*step
-            radius=step*0.38
-            self.canvas.create_oval(x-radius,y-radius,x+radius,y+radius,fill='#e2e8f0',outline='#94a3b8',width=2)
-            if (r,c) in self.game.pegs:
-                color='#f59e0b' if (r,c)==self.selected else '#2563eb'
-                self.canvas.create_oval(x-radius*.78,y-radius*.78,x+radius*.78,y+radius*.78,fill=color,outline='')
-            self.canvas.create_oval(x-radius,y-radius,x+radius,y+radius,outline='',fill='',tags=(f'cell_{r}_{c}',))
-            self.canvas.tag_bind(f'cell_{r}_{c}', '<Button-1>', lambda e, pos=(r,c): self.click(pos))
+        x0 = (560 - (n - 1) * step) / 2
+        y0 = (560 - (n - 1) * step) / 2
+
+        # Get copies of the board data
+        cells = self.game.get_cells()
+        pegs = self.game.get_pegs()
+
+        for r, c in sorted(cells):
+            x, y = x0 + c * step, y0 + r * step
+            radius = step * 0.38
+
+            self.canvas.create_oval(
+                x-radius, y-radius,
+                x+radius, y+radius,
+                fill='#e2e8f0',
+                outline='#94a3b8',
+                width=2
+            )
+
+            if (r, c) in pegs:
+                color = (
+                    '#f59e0b'
+                    if (r, c) == self.selected
+                    else '#2563eb'
+                )
+
+                self.canvas.create_oval(
+                    x-radius * .78,
+                    y-radius * .78,
+                    x+radius * .78,
+                    y+radius * .78,
+                    fill=color,
+                    outline=''
+                )
+
+            self.canvas.create_oval(
+                x-radius, y-radius,
+                x+radius, y+radius,
+                outline='',
+                fill='',
+                tags=(f'cell_{r}_{c}',)
+            )
+
+            self.canvas.tag_bind(
+                f'cell_{r}_{c}',
+                '<Button-1>',
+                lambda e, pos=(r, c): self.click(pos)
+            )
 
     def click(self, pos):
         if self.replay_job is not None:
