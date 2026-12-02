@@ -18,6 +18,17 @@ class PegSolitaire:
         center = (size // 2, size // 2)
         self.pegs = self.cells - {center}
 
+    
+    # Sprint 3: Getter methods for encapsulation from CHATGPT portion
+    def get_pegs(self):
+        """Return a copy of the current peg positions."""
+        return self.pegs.copy()
+
+    def get_cells(self):
+        """Return a copy of the playable board positions."""
+        return self.cells.copy()
+
+
     @staticmethod
     def _shape(n, kind):
         m = n // 2
