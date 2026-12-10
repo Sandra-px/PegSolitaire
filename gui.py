@@ -12,6 +12,12 @@ from automated_game import AutomatedGame
 from game_record import GameRecorder
 
 class SolitaireApp:
+    # Sprint 5 additions: constants for canvas size, autoplay delay, replay delay, and randomize moves
+    CANVAS_SIZE = 560
+    AUTOPLAY_DELAY = 350
+    REPLAY_DELAY = 500
+    RANDOMIZE_MOVES = 3
+
     def __init__(self, root):
         self.root = root
         root.title('Peg Solitaire - Sprint 2')
@@ -65,13 +71,19 @@ class SolitaireApp:
 
 
         tk.Label(root, textvariable=self.status).pack()
-        self.canvas = tk.Canvas(root, width=560, height=560, bg='#f8fafc', highlightthickness=0)
+        self.canvas = tk.Canvas(root, width=self.CANVAS_SIZE, height=self.CANVAS_SIZE, bg='#f8fafc', highlightthickness=0)
         self.canvas.pack(padx=10, pady=10)
         self.draw()
 
     """Sprint 3 addition RANDOMIZE"""
     
     def randomize_board(self):
+        # Prevent randomization during replay
+        # Sprint 5 
+        if self.replay_job is not None:
+            self.status.set("Please wait until replay finishes.")
+            return
+        
         # Randomize only in Manual mode
         if not isinstance(self.game, ManualGame):
             self.status.set(
@@ -89,7 +101,7 @@ class SolitaireApp:
         moves = 0
 
         # Perform up to 3 random valid moves
-        for _ in range(3):
+        for _ in range(self.RANDOMIZE_MOVES):
             available_moves = self.game.valid_moves()
 
             if not available_moves:
@@ -207,7 +219,7 @@ class SolitaireApp:
     )
 
         self.autoplay_job = self.root.after(
-        350, self.autoplay_step
+        self.AUTOPLAY_DELAY, self.autoplay_step
     )
         
     """Sprint 3 addition RECORDING"""
@@ -241,6 +253,14 @@ class SolitaireApp:
 
     """Sprint 3 addition REPLAY functionality """
     def start_replay(self):
+        # Sprint 5 addition: Prevent starting a replay while another replay or autoplay is in progress
+        if self.replay_job is not None:
+            self.status.set("Please wait until replay finishes.")
+            return
+
+        if self.autoplay_job is not None:
+            self.status.set("Please wait until autoplay finishes.")
+            return
         filename = filedialog.askopenfilename(
             filetypes=[("Text files", "*.txt")]
         )
@@ -300,7 +320,7 @@ class SolitaireApp:
         )
 
         self.replay_job = self.root.after(
-            500, self.replay_step
+            self.REPLAY_DELAY, self.replay_step
         )
 
 
@@ -310,8 +330,8 @@ class SolitaireApp:
 
         n = self.game.size
         step = min(65, 500 / n)
-        x0 = (560 - (n - 1) * step) / 2
-        y0 = (560 - (n - 1) * step) / 2
+        x0 = (self.CANVAS_SIZE - (n - 1) * step) / 2
+        y0 = (self.CANVAS_SIZE - (n - 1) * step) / 2
 
         # Get copies of the board data
         cells = self.game.get_cells()
